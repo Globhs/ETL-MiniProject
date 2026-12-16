@@ -74,7 +74,7 @@ BEGIN TRY
 	-- update changed items
 
 	INSERT INTO dw.Dim_Date (full_date, hours, day, week, month, year)
-	SELECT f.datetime, DATEPART(hour, f.datetime), DATEPART(day, f.datetime), DATEPART(week, f.datetime), DATEPART(month, f.datetime), DATEPART(year, f.datetime) 
+	SELECT DISTINCT f.datetime, DATEPART(hour, f.datetime), DATEPART(day, f.datetime), DATEPART(week, f.datetime), DATEPART(month, f.datetime), DATEPART(year, f.datetime) 
 	FROM db.fact AS f
 	WHERE NOT EXISTS (SELECT 1 FROM dw.Dim_Date AS dd WHERE dd.full_date = f.datetime)
 
@@ -95,3 +95,40 @@ BEGIN TRY
 	EXEC dw.usp_Load_Dim_Location
 	EXEC dw.usp_Load_Dim_Date
 
+GO
+CREATE OR ALTER PROCEDURE dw.usp_Load_Fact_Report
+AS
+BEGIN
+	SET NOCOUNT ON;
+	
+	INSERT INTO dw.Fact_report (
+	date_id, location_id, PM_10, [PM_2.5], SO2, CO2, NO2, AQI,
+    total_vehicle_count, avg_vehicle_count, median
+	)
+	SELECT
+        d.date_id,
+        l.location_id,
+        f.pm10,
+        f.pm2_5,
+        f.sulphur_dioxide,
+        f.carbon_dioxide,
+        f.nitrogen_dioxide,
+        f.european_aqi,
+        CAST(f.vehicle_count AS int),
+        f.vehicle_avg,
+        f.vehicle_median
+    FROM db.fact AS f
+	INNER JOIN dw.Dim_Date as d
+		on d.full_date = f.[datetime]
+	INNER JOIN dw.Dim_Location as l
+		on l.city = f.city
+	WHERE NOT EXISTS (
+		SELECT 1
+		FROM dw.Fact_report as existing
+		WHERE existing.date_id = d.date_id
+			AND existing.location_id = l.location_id
+	);
+END;
+GO
+
+EXEC dw.usp_Load_Fact_Report;
