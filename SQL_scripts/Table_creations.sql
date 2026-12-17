@@ -11,9 +11,9 @@ IF SCHEMA_ID(N'dw') IS NULL
 IF SCHEMA_ID(N'db') IS NULL
 	EXEC(N'CREATE SCHEMA db;');
 
---DROP TABLE IF EXISTS dw.Fact_report;
---DROP TABLE IF EXISTS dw.Dim_Date;
---DROP TABLE IF EXISTS dw.Dim_Location;
+DROP TABLE IF EXISTS dw.Fact_report;
+DROP TABLE IF EXISTS dw.Dim_Date;
+DROP TABLE IF EXISTS dw.Dim_Location;
 
 
 CREATE TABLE dw.[Dim_Location]
