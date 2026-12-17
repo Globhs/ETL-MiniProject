@@ -14,7 +14,7 @@ IF SCHEMA_ID(N'db') IS NULL
 DROP TABLE IF EXISTS dw.Fact_report;
 DROP TABLE IF EXISTS dw.Dim_Date;
 DROP TABLE IF EXISTS dw.Dim_Location;
-
+GO
 
 CREATE TABLE dw.[Dim_Location]
 (
@@ -43,18 +43,22 @@ GO
 
 CREATE TABLE dw.[Fact_report]
 (
- [fact_id]             int IDENTITY(1,1) NOT NULL ,
- [date_id]             int NOT NULL ,
- [location_id]         int NOT NULL ,
- [PM_10]               float ,
- [PM_2.5]              float ,
- [SO2]                 float ,
- [CO2]                 float ,
- [NO2]                 float ,
- [AQI]                 float ,
- [total_vehicle_count] int ,
- [avg_vehicle_count]   float ,
- [median]              float ,
+[fact_id]             int IDENTITY(1,1) NOT NULL ,
+[date_id]             int NOT NULL ,
+[location_id]         int NOT NULL ,
+[PM_10]               float ,
+[PM_2.5]              float ,
+[SO2]                 float ,
+[CO2]                 float ,
+[NO2]                 float ,
+[AQI]                 float ,
+[temperature_2m] float,
+[relative_humidity_2m] float,
+[precipitation] float,
+[wind_speed_10m] float,
+[total_vehicle_count] int,
+[avg_vehicle_count] float,
+[median_vehicle_count] float,
 
  CONSTRAINT [factID] PRIMARY KEY CLUSTERED ([fact_id] ASC),
  CONSTRAINT [FK_date] FOREIGN KEY ([date_id])  REFERENCES dw.[Dim_Date]([date_id]),

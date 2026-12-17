@@ -103,7 +103,8 @@ BEGIN
 	
 	INSERT INTO dw.Fact_report (
 	date_id, location_id, PM_10, [PM_2.5], SO2, CO2, NO2, AQI,
-    total_vehicle_count, avg_vehicle_count, median
+	temperature_2m, relative_humidity_2m, precipitation, wind_speed_10m,      
+    total_vehicle_count, avg_vehicle_count, median_vehicle_count
 	)
 	SELECT
         d.date_id,
@@ -113,7 +114,11 @@ BEGIN
         f.sulphur_dioxide,
         f.carbon_dioxide,
         f.nitrogen_dioxide,
-        f.european_aqi,
+		f.european_aqi,
+		f.temperature_2m, 
+		f.relative_humidity_2m, 
+		f.precipitation, 
+		f.wind_speed_10m,
         CAST(f.vehicle_count AS int),
         f.vehicle_avg,
         f.vehicle_median
@@ -132,3 +137,9 @@ END;
 GO
 
 EXEC dw.usp_Load_Fact_Report;
+
+--row count check
+SELECT 'db.fact' AS table_name, COUNT(*) AS row_count FROM db.fact
+UNION ALL SELECT 'Dim_Date',COUNT(*) FROM dw.Dim_Date
+UNION ALL SELECT 'Dim_Location',COUNT(*) FROM dw.Dim_Location
+UNION ALL SELECT 'Fact_report',COUNT(*) FROM dw.Fact_report;
